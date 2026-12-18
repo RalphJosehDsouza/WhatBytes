@@ -3,5 +3,6 @@
 !requirements.txt
 !config/
 !clinic/
+!docs/
 **/__pycache__/
 **/*.pyc

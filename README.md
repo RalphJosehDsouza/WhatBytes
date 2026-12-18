@@ -16,6 +16,48 @@ On Windows, if Python is unavailable on PATH, use `"%LOCALAPPDATA%\Programs\Pyth
 
 The API starts at http://127.0.0.1:8000/api/ after database health checks and migrations. There is no homepage. Use an API client with JSON requests. Stop with `docker compose down`. The database stays in a named volume. Keep .env private and retain the original database credentials when reusing this volume.
 
+## Explore the API
+
+- Open [Swagger UI](http://127.0.0.1:8000/api/docs/) after starting Compose. Expand **Register account**, choose **Try it out**, replace the example fields and execute. Log in with the same email and password. Paste only the access token into **Authorize** and try the protected routes.
+- Download the [OpenAPI schema](http://127.0.0.1:8000/api/schema/) or inspect [openapi.json](config/openapi.json). Docker bundles the Swagger assets during the image build.
+- Import [WhatBytes.postman_collection.json](docs/WhatBytes.postman_collection.json) into Postman. Use **Run collection** in the default order with one iteration. The collection uses the local server by default. It generates a unique demo login, captures tokens and IDs for this run, checks response codes and removes the assignment, patient and doctor. Each run leaves one test user because the API has no account deletion route. Use a development database.
+
+## Data model
+
+```mermaid
+erDiagram
+    USER ||--o{ PATIENT : creates
+    USER ||--o{ DOCTOR : creates
+    PATIENT ||--o{ MAPPING : has
+    DOCTOR ||--o{ MAPPING : has
+    USER {
+        bigint id PK
+        string name
+        string email UK
+        string password "Django password hash"
+    }
+    PATIENT {
+        bigint id PK
+        bigint created_by_id FK
+        string name
+        date date_of_birth
+    }
+    DOCTOR {
+        bigint id PK
+        bigint created_by_id FK
+        string name
+        string specialization
+        string email UK
+    }
+    MAPPING {
+        bigint id PK
+        bigint patient_id FK
+        bigint doctor_id FK
+    }
+```
+
+The database enforces uniqueness on the patient and doctor pair. A mapping inherits its access rules from its patient. The diagram omits Django's internal permissions and administrative fields.
+
 ## Test with PostgreSQL
 
 ```sh
