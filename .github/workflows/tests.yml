@@ -1,0 +1,16 @@
+name: Healthcare API tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 init_env.py
+      - run: docker compose build api
+      - run: docker compose run --rm api python manage.py makemigrations --check --dry-run
+      - run: docker compose run --rm api python manage.py test -v 2
+      - if: always()
+        run: docker compose down
